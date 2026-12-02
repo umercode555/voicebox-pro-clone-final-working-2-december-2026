@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Voicebox Pro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=League+Spartan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css" />
+<style>
+  .wave-bars .wave-bar {
+    width: 2px;
+    background: #6366F1;
+    border-radius: 1px;
+    animation: wave-pulse 0.9s ease-in-out infinite;
+  }
+  .wave-bars .wave-bar:nth-child(1) { height: 4px; animation-delay: 0s; }
+  .wave-bars .wave-bar:nth-child(2) { height: 10px; animation-delay: 0.15s; }
+  .wave-bars .wave-bar:nth-child(3) { height: 7px; animation-delay: 0.3s; }
+  .wave-bars .wave-bar:nth-child(4) { height: 12px; animation-delay: 0.45s; }
+  @keyframes wave-pulse {
+    0%, 100% { transform: scaleY(0.4); opacity: 0.6; }
+    50% { transform: scaleY(1); opacity: 1; }
+  }
+  .log-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; margin-left: 4px; vertical-align: middle; }
+  .log-wave span { width: 2px; background: #6366F1; border-radius: 1px; animation: wave-pulse 0.9s ease-in-out infinite; }
+  .log-wave span:nth-child(1) { height: 4px; animation-delay: 0s; }
+  .log-wave span:nth-child(2) { height: 9px; animation-delay: 0.15s; }
+  .log-wave span:nth-child(3) { height: 6px; animation-delay: 0.3s; }
+
+  .src-tab {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.375rem 0.75rem;
+    border-radius: 8px;
+    color: #71717A;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .src-tab:hover { color: #D4D4D8; }
+  .src-tab.active { background: #27272A; color: #E4E4E7; }
+
+  #type-textarea {
+    background: #111113;
+    border: 1.5px solid #27272A;
+    border-radius: 12px;
+    resize: vertical;
+    min-height: 160px;
+  }
+  #type-textarea:focus {
+    outline: none;
+    border-color: #6366F1;
+  }
+</style>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['League Spartan', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        colors: {
+          canvas: '#0A0A0B',
+          surface: '#111113',
+          'surface-2': '#18181B',
+          border: '#27272A',
+          'border-hover': '#3F3F46',
+          accent: '#6366F1',
+          'accent-hover': '#818CF8',
+        },
+        boxShadow: {
+          panel: '0 1px 2px 0 rgb(0 0 0 / 0.4)',
+          popover: '0 8px 24px -4px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.05)',
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-canvas text-zinc-200 font-sans antialiased h-screen overflow-hidden">
+
+  <div class="flex h-screen">
+
+    <!-- Sidebar: job history -->
+    <aside class="w-72 shrink-0 border-r border-border flex flex-col bg-surface">
+      <div class="h-14 flex items-center gap-2 px-4 border-b border-border shrink-0">
+        <div class="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
+          <i data-lucide="audio-lines" class="w-3.5 h-3.5 text-white"></i>
+        </div>
+        <span class="font-semibold text-sm text-white">Voicebox Pro</span>
+      </div>
+
+      <div class="p-3">
+        <button id="new-job-btn" class="w-full flex items-center justify-center gap-1.5 text-sm font-medium bg-accent hover:bg-accent-hover text-white rounded-lg h-9 transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          New batch
+        </button>
+      </div>
+
+      <div class="px-3 pb-2 flex items-center justify-between">
+        <span class="text-xs font-medium text-zinc-500 uppercase tracking-wide">History</span>
+      </div>
+
+      <div id="job-list" class="flex-1 overflow-y-auto px-2 pb-3 space-y-1"></div>
+
+      <div class="p-3 border-t border-border shrink-0">
+        <div id="connection-badge" class="flex items-center gap-2 text-xs text-zinc-500 px-2 py-1.5 rounded-md bg-surface-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-zinc-600 shrink-0"></span>
+          <span class="truncate">Checking connection…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 flex flex-col min-w-0">
+
+      <!-- New job view -->
+      <div id="view-new" class="flex-1 overflow-y-auto">
+        <div class="max-w-2xl mx-auto px-8 py-10">
+          <h1 class="text-xl font-semibold text-white mb-1">New batch generation</h1>
+          <p class="text-sm text-zinc-500 mb-8">Upload a reference voice clip and one or more scripts. Each script — or each paragraph inside a script — becomes its own audio file.</p>
+
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-medium text-zinc-300 mb-2">Reference voice</label>
+              <div id="ref-dropzone" class="dropzone group">
+                <input type="file" id="ref-input" accept="audio/*" class="hidden" />
+                <div id="ref-empty" class="flex flex-col items-center justify-center py-8 text-center">
+                  <div class="w-10 h-10 rounded-full bg-surface-2 flex items-center justify-center mb-3 group-hover:bg-zinc-800 transition-colors">
+                    <i data-lucide="mic" class="w-4.5 h-4.5 text-zinc-400"></i>
+                  </div>
+                  <p class="text-sm text-zinc-300 font-medium">Drop an audio clip, or click to browse</p>
+                  <p class="text-xs text-zinc-600 mt-1">A clean 5–15s clip works best · WAV/MP3</p>
+                </div>
+                <div id="ref-filled" class="hidden items-center gap-3 py-4 px-4">
+                  <div class="w-9 h-9 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
+                    <i data-lucide="file-audio" class="w-4 h-4 text-emerald-400"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p id="ref-filename" class="text-sm font-medium text-zinc-200 truncate"></p>
+                    <p class="text-xs text-zinc-500">Reference voice sample</p>
+                  </div>
+                  <button id="ref-clear" class="w-7 h-7 rounded-md hover:bg-zinc-800 flex items-center justify-center shrink-0">
+                    <i data-lucide="x" class="w-3.5 h-3.5 text-zinc-500"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-sm font-medium text-zinc-300">Scripts</label>
+                <div class="flex items-center gap-1 bg-surface-2 rounded-lg p-1">
+                  <button type="button" id="src-tab-upload" class="src-tab active">Upload files</button>
+                  <button type="button" id="src-tab-type" class="src-tab">Write text</button>
+                </div>
+              </div>
+
+              <!-- Upload sub-view -->
+              <div id="src-upload">
+                <div id="scripts-dropzone" class="dropzone group">
+                  <input type="file" id="scripts-input" accept=".txt,.pdf,.docx" multiple class="hidden" />
+                  <div id="scripts-empty" class="flex flex-col items-center justify-center py-8 text-center">
+                    <div class="w-10 h-10 rounded-full bg-surface-2 flex items-center justify-center mb-3 group-hover:bg-zinc-800 transition-colors">
+                      <i data-lucide="file-up" class="w-4.5 h-4.5 text-zinc-400"></i>
+                    </div>
+                    <p class="text-sm text-zinc-300 font-medium">Drop script files, or click to browse</p>
+                    <p class="text-xs text-zinc-600 mt-1">.txt · .pdf · .docx · multiple files supported</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Type sub-view -->
+              <div id="src-type" class="hidden">
+                <textarea id="type-textarea" class="w-full px-4 py-3 text-sm text-zinc-200 placeholder-zinc-600" placeholder="Type or paste your script here.&#10;&#10;Leave a blank line between scripts to split them into separate audio files."></textarea>
+                <div class="flex items-center justify-between mt-2">
+                  <p class="text-xs text-zinc-600">Blank line = new script · <span id="type-count">0</span> chars</p>
+                  <button id="type-add-btn" class="btn-ghost !h-8">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add to batch
+                  </button>
+                </div>
+              </div>
+
+              <div id="scripts-list" class="mt-3 space-y-1.5"></div>
+            </div>
+
+            <button id="submit-job-btn" disabled class="w-full h-10 rounded-lg bg-accent disabled:bg-surface-2 disabled:text-zinc-600 disabled:cursor-not-allowed hover:bg-accent-hover text-white text-sm font-medium transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Generate</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job detail view -->
+      <div id="view-job" class="hidden flex-1 flex flex-col min-h-0">
+        <header class="h-14 shrink-0 border-b border-border flex items-center justify-between px-6">
+          <div class="flex items-center gap-3 min-w-0">
+            <h2 id="job-title" class="text-sm font-semibold text-white truncate">Run</h2>
+            <span id="job-status-badge" class="status-badge"></span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="job-stop-btn" class="btn-ghost hidden">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i> Stop
+            </button>
+            <button id="job-retry-btn" class="btn-ghost hidden">
+              <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Retry failed
+            </button>
+            <button id="job-resume-btn" class="btn-ghost hidden">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Resume
+            </button>
+            <button id="job-download-btn" class="btn-primary-sm">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download all
+            </button>
+          </div>
+        </header>
+
+        <div class="px-6 pt-4 shrink-0">
+          <div class="flex items-center justify-between text-xs text-zinc-500 mb-1.5">
+            <span id="progress-label">0 / 0 scripts</span>
+            <span class="flex items-center gap-3">
+              <span id="job-elapsed" class="font-mono text-zinc-400 hidden"><i data-lucide="timer" class="w-3 h-3 inline -mt-0.5 mr-1"></i>0:00</span>
+              <span id="progress-percent">0%</span>
+            </span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-surface-2 overflow-hidden">
+            <div id="progress-bar" class="h-full bg-accent transition-all duration-300 ease-out" style="width:0%"></div>
+          </div>
+          <div id="stop-reason" class="hidden mt-2 text-xs text-rose-400 flex items-center gap-1.5"></div>
+        </div>
+
+        <div class="flex-1 flex min-h-0 mt-4">
+          <!-- Script table -->
+          <div class="flex-1 overflow-y-auto border-t border-border">
+            <table class="w-full text-sm">
+              <thead class="sticky top-0 bg-canvas z-10">
+                <tr class="text-left text-xs text-zinc-500 uppercase tracking-wide border-b border-border">
+                  <th class="font-medium px-6 py-2 w-10">#</th>
+                  <th class="font-medium px-3 py-2">Script</th>
+                  <th class="font-medium px-3 py-2 w-36">Source</th>
+                  <th class="font-medium px-3 py-2 w-24">Status</th>
+                  <th class="font-medium px-3 py-2 w-56 text-right"></th>
+                </tr>
+              </thead>
+              <tbody id="scripts-table-body"></tbody>
+            </table>
+          </div>
+
+          <!-- Live log -->
+          <div class="w-96 shrink-0 border-t border-l border-border flex flex-col min-h-0">
+            <div class="h-9 shrink-0 flex items-center px-4 border-b border-border">
+              <span class="text-xs font-medium text-zinc-500 uppercase tracking-wide">Live log</span>
+            </div>
+            <div id="log-panel" class="flex-1 overflow-y-auto px-4 py-3 space-y-2 font-mono text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div id="view-empty" class="hidden flex-1 flex flex-col items-center justify-center text-center px-8">
+        <div class="w-12 h-12 rounded-full bg-surface-2 flex items-center justify-center mb-4">
+          <i data-lucide="audio-lines" class="w-5 h-5 text-zinc-600"></i>
+        </div>
+        <p class="text-sm font-medium text-zinc-300">No runs yet</p>
+        <p class="text-xs text-zinc-600 mt-1 max-w-xs">Start a new batch to see live generation progress here.</p>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toast-container" class="fixed bottom-4 right-4 space-y-2 z-50 w-80"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

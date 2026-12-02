@@ -1,0 +1,173 @@
+/* Voicebox Pro — custom classes referenced by index.html / app.js
+   (Tailwind CDN handles all utility classes; this file only covers
+   the handful of custom components that need real CSS.) */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3F3F46 transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: #3F3F46; border-radius: 4px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Dropzone ---------- */
+.dropzone {
+  border: 1.5px dashed #27272A;
+  border-radius: 12px;
+  background: #111113;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.dropzone:hover {
+  border-color: #3F3F46;
+  background: #18181B;
+}
+.dropzone.dragover {
+  border-color: #6366F1;
+  background: rgba(99, 102, 241, 0.06);
+}
+
+/* ---------- Buttons ---------- */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #A1A1AA;
+  background: transparent;
+  border: 1px solid #27272A;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.btn-ghost:hover {
+  background: #18181B;
+  color: #E4E4E7;
+  border-color: #3F3F46;
+}
+.btn-ghost:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: white;
+  background: #6366F1;
+  transition: background 0.15s ease;
+}
+.btn-primary-sm:hover { background: #818CF8; }
+
+/* ---------- Status badge (job-level, header) ---------- */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  text-transform: capitalize;
+  background: #18181B;
+  color: #A1A1AA;
+  border: 1px solid #27272A;
+}
+.status-badge:empty { display: none; }
+
+/* ---------- Sidebar job list rows ---------- */
+.job-list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  color: #D4D4D8;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.job-list-item:hover { background: #18181B; }
+.job-list-item.active {
+  background: rgba(99, 102, 241, 0.12);
+  color: #C7D2FE;
+}
+
+/* ---------- Loading skeletons ---------- */
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #18181B 25%, #27272A 37%, #18181B 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ---------- Toasts ---------- */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  color: #E4E4E7;
+  background: #18181B;
+  border: 1px solid #27272A;
+  box-shadow: 0 8px 24px -4px rgb(0 0 0 / 0.5);
+  animation: toast-in 0.2s ease;
+}
+.toast.success { border-color: rgba(16, 185, 129, 0.4); }
+.toast.error { border-color: rgba(244, 63, 94, 0.4); }
+.toast.info { border-color: rgba(99, 102, 241, 0.4); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Spinner (Lucide loader-2 icon) ---------- */
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Waveform pulse (synthesizing indicator) ---------- */
+.wave-bars .wave-bar {
+  width: 2px;
+  background: #6366F1;
+  border-radius: 1px;
+  animation: wave-pulse 0.9s ease-in-out infinite;
+}
+.wave-bars .wave-bar:nth-child(1) { height: 4px; animation-delay: 0s; }
+.wave-bars .wave-bar:nth-child(2) { height: 10px; animation-delay: 0.15s; }
+.wave-bars .wave-bar:nth-child(3) { height: 7px; animation-delay: 0.3s; }
+.wave-bars .wave-bar:nth-child(4) { height: 12px; animation-delay: 0.45s; }
+@keyframes wave-pulse {
+  0%, 100% { transform: scaleY(0.4); opacity: 0.6; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+.log-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; margin-left: 4px; vertical-align: middle; }
+.log-wave span { width: 2px; background: #6366F1; border-radius: 1px; animation: wave-pulse 0.9s ease-in-out infinite; }
+.log-wave span:nth-child(1) { height: 4px; animation-delay: 0s; }
+.log-wave span:nth-child(2) { height: 9px; animation-delay: 0.15s; }
+.log-wave span:nth-child(3) { height: 6px; animation-delay: 0.3s; }
+
+/* ---------- Audio player (inline row playback) ---------- */
+.audio-player {
+  border-radius: 999px;
+  filter: invert(1) hue-rotate(180deg) brightness(1.1);
+  opacity: 0.9;
+}
+.audio-player:hover { opacity: 1; }
